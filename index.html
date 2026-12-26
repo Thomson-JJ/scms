@@ -3,33 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SCMS</title>
+  <title>SCMS — Spaced-repetition Clinical Memory System</title>
   <link rel="icon" type="image/png" href="scms-icon.png">
   <link rel="apple-touch-icon" href="scms-icon.png">
   <meta name="theme-color" content="#004E4A">
+  <!-- Replace YOUR_DEPLOYMENT_ID below with your deployed Google Apps Script Web App URL (ending in /exec) -->
+  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbxKAaR4yIDfchUs5VDMbNtkYtnjIMsQEt9Tn_SxrWwY4QcMZ7OsWDLQBSwZq-zzjfBl/exec">
   <style>
+    :root {
+      --forest: #004E4A;
+      --forest-dark: #003835;
+      --teal: #49C0B6;
+      --teal-bright: #67d3ca;
+    }
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden;
-      background: #004E4A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #0a635e 0%, var(--forest) 52%, var(--forest-dark) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    iframe {
+    .card {
+      width: min(400px, 90vw);
+      padding: 36px 28px 30px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+    .icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
       display: block;
+      margin: 0 auto 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sub {
+      margin: 0 0 24px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       width: 100%;
-      height: 100%;
-      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--teal);
+      color: #053330;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .open-btn:hover { background: var(--teal-bright); transform: translateY(-1px); }
+    .open-btn:active { transform: translateY(0); }
+    .hint {
+      margin: 14px 0 0;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
     }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbxKAaR4yIDfchUs5VDMbNtkYtnjIMsQEt9Tn_SxrWwY4QcMZ7OsWDLQBSwZq-zzjfBl/exec"
-    title="SCMS"
-    allow="clipboard-read; clipboard-write"
-    allowfullscreen>
-  </iframe>
+  <main class="card">
+    <img class="icon" src="scms-icon.png" alt="SCMS">
+    <h1>SCMS</h1>
+    <p class="sub">Spaced-repetition Clinical Memory System</p>
+    <div id="spinner" class="spinner" aria-hidden="true"></div>
+    <a id="openLink" class="open-btn" href="https://script.google.com/macros/s/AKfycbxKAaR4yIDfchUs5VDMbNtkYtnjIMsQEt9Tn_SxrWwY4QcMZ7OsWDLQBSwZq-zzjfBl/exec">
+      Open SCMS ↗
+    </a>
+    <p id="statusText" class="hint">Redirecting to your Google Apps Script app…</p>
+  </main>
+
+  <script>
+    // Replace YOUR_DEPLOYMENT_ID below (must match the URL in the <meta> tag and button above)
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbxKAaR4yIDfchUs5VDMbNtkYtnjIMsQEt9Tn_SxrWwY4QcMZ7OsWDLQBSwZq-zzjfBl/exec';
+    const openLink = document.getElementById('openLink');
+    openLink.href = APP_URL;
+
+    // Add ?stay=1 to the URL if you ever want to preview this launcher card without redirecting
+    const PLACEHOLDER = 'YOUR_' + 'DEPLOYMENT_ID';
+    const isConfigured = APP_URL.indexOf(PLACEHOLDER) === -1;
+    const stay = new URLSearchParams(window.location.search).get('stay') === '1';
+    if (!stay && isConfigured) {
+      window.location.replace(APP_URL);
+    } else if (!isConfigured) {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('statusText').textContent = 'Paste your Apps Script /exec URL into index.html to enable auto-redirect.';
+    } else {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('statusText').textContent = 'Click above to open SCMS.';
+    }
+  </script>
 </body>
 </html>
